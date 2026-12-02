@@ -1,12 +1,44 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Briefcase,
+  Code2,
+  Container,
+  Database,
+  Download,
+  Flame,
+  Mail,
+  MapPin,
+  Menu,
+  Palette,
+  PenTool,
+  Phone,
+  Rocket,
+  Search,
+  Sparkles,
+  X,
+} from "lucide-react";
 
-import { EnvelopeIcon } from "@heroicons/react/24/outline";
-import { PhoneIcon } from "@heroicons/react/24/outline";
-import { MapPinIcon } from "@heroicons/react/16/solid";
+import ContactForm from "./ContactForm";
 
-import { Flame, Code2, Palette, Database, Container } from "lucide-react";
+const RESUME_URL =
+  "https://docs.google.com/document/d/1aCsC9aEFjGXJJfrPuwrKg46Q4rhIkNdmXC1-XZMNSpM/edit?tab=t.97772lb2p596#heading=h.zi7mtip6oes9";
+const EMAIL = "ashishsky619@gmail.com";
+const PHONE_DISPLAY = "+975 77296119";
+const PHONE_LINK = "+97577296119";
+const LINKEDIN = "https://www.linkedin.com/in/ashish-rai-776022383/";
+const TWITTER = "https://twitter.com/AshishR43228723";
+
+const navLinks = [
+  { href: "#experience", label: "Experience" },
+  { href: "#skills", label: "Skills" },
+  { href: "#process", label: "Process" },
+  { href: "#work", label: "Work" },
+  { href: "#contact", label: "Contact" },
+];
 
 const skills = [
   { label: "Phoenix Framework", pct: 55, icon: Flame },
@@ -16,222 +48,365 @@ const skills = [
   { label: "Docker", pct: 75, icon: Container },
 ];
 
+const process = [
+  { num: "01", title: "Discover", icon: Search, desc: "Understand the goals, audience and business needs through conversations and research." },
+  { num: "02", title: "Design", icon: PenTool, desc: "Wireframes, prototypes and high-fidelity mockups, refined until every pixel earns its place." },
+  { num: "03", title: "Develop", icon: Code2, desc: "Clean, tested and performant code with Phoenix LiveView and modern frontend tools." },
+  { num: "04", title: "Deliver", icon: Rocket, desc: "Smooth deployment, documentation and ongoing support so the work keeps paying off." },
+];
+
+function LinkedInIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z" />
+    </svg>
+  );
+}
+
+function XIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.4l-5.8-7.58-6.63 7.58H.49l8.6-9.83L0 1.15h7.59l5.24 6.93 6.07-6.93zm-1.29 19.5h2.04L6.48 3.24H4.3l13.31 17.41z" />
+    </svg>
+  );
+}
+
+function SectionHead({ eyebrow, title, sub }: { eyebrow: string; title: string; sub?: string }) {
+  return (
+    <div className="section-head reveal">
+      <p className="eyebrow">{eyebrow}</p>
+      <h2 className="section-title">{title}</h2>
+      {sub && <p className="section-sub">{sub}</p>}
+    </div>
+  );
+}
+
 export default function Home() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
   useEffect(() => {
-    // Scroll reveal
-    const reveals = document.querySelectorAll(".reveal");
+    const root = document.documentElement;
+    const reveals = document.querySelectorAll<HTMLElement>(".reveal");
+
+    // No IntersectionObserver (very old browsers): leave everything visible.
+    if (!("IntersectionObserver" in window)) return;
+
+    root.classList.add("js");
     const observer = new IntersectionObserver(
       (entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) {
-            e.target.classList.add("visible");
-            e.target.querySelectorAll<HTMLElement>(".skill-bar-fill").forEach((bar) => {
-              bar.style.width = (bar.dataset.w ?? "0") + "%";
-            });
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+            observer.unobserve(entry.target);
           }
         });
       },
-      { threshold: 0.15 }
+      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
     );
     reveals.forEach((el) => observer.observe(el));
 
-    // Smooth scroll nav
-    document.querySelectorAll<HTMLElement>("[data-target]").forEach((li) => {
-      li.addEventListener("click", () => {
-        const target = document.getElementById(li.dataset.target ?? "");
-        if (target) {
-          target.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
-      });
-    });
-
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      root.classList.remove("js");
+    };
   }, []);
 
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Close the mobile menu with Escape.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
+
   return (
-    <main>
-      <nav className="fixed top-0 left-0 right-0 z-100 h-nav flex items-center justify-center px-48 bg-black-glass backdrop-blur border-b-white-05">
-        <ul className="flex gap-36 list-none nav-links mx-auto cursor-grab underline-hover">
-          <li data-target="home" className="text-white text-sm font-regular tracking-wide opacity-85 transition-base hover-yellow">Home</li>
-          <li data-target="experience" className="text-white text-sm font-regular tracking-wide opacity-85 transition-base hover-yellow">Experience</li>
-          <li data-target="skills" className="text-white text-sm font-regular tracking-wide opacity-85 transition-base hover-yellow">Skills</li>
-          <li data-target="process" className="text-white text-sm font-regular tracking-wide opacity-85 transition-base hover-yellow">Process</li>
-          <li data-target="portfolios" className="text-white text-sm font-regular tracking-wide opacity-85 transition-base hover-yellow">Portfolios</li>
-          <li data-target="contact" className="text-white text-sm font-regular tracking-wide opacity-85 transition-base hover-yellow">Contact Me</li>
-        </ul>
-      </nav>
+    <div className="page">
+      {/* ───────── NAV ───────── */}
+      <header className={`nav ${scrolled ? "scrolled" : ""} ${menuOpen ? "open" : ""}`}>
+        <nav className="container nav-inner" aria-label="Main">
+          <a href="#home" className="logo" onClick={() => setMenuOpen(false)}>
+            Ashish<span>.</span>
+          </a>
 
-      <section id="home" className="hero-section relative min-h-screen overflow-hidden">
-        <div className="absolute inset-0 hero-radial-bg hero-noise"></div>
-        <div className="absolute left-0 top-0 bottom-0 w-4px accent-line opacity-6"></div>
+          <div className="nav-right">
+            <ul id="nav-menu" className="nav-links">
+              {navLinks.map((l) => (
+                <li key={l.href}>
+                  <a href={l.href} onClick={() => setMenuOpen(false)}>
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <a href="#contact" className="btn btn-primary btn-sm nav-cta">
+              Let&apos;s talk
+            </a>
+            <button
+              type="button"
+              className="nav-toggle"
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={menuOpen}
+              aria-controls="nav-menu"
+              onClick={() => setMenuOpen((o) => !o)}
+            >
+              {menuOpen ? <X /> : <Menu />}
+            </button>
+          </div>
+        </nav>
+      </header>
 
-        <div className="hero-shell relative z-2">
-          <div className="hero-content">
-            <p className="hero-eyebrow text-xs tracking-max uppercase text-yellow anim-fade-up-1">
-              Welcome to my portfolio
-            </p>
-            <h1 className="hero-title font-barlow font-light text-hero leading-close text-white anim-fade-up-2">
-              I&apos;m <span className="font-bold">Ashish Rai</span>
-            </h1>
-            <div className="hero-role font-bebas text-display text-yellow leading-snug tracking-widest anim-fade-up-3">
-              Software Engineer
+      <main>
+        {/* ───────── HERO ───────── */}
+        <section id="home" className="hero">
+          <div className="container hero-grid">
+            <div className="hero-content">
+              <span className="status-pill fade-up d1">
+                <span className="status-dot" aria-hidden="true" />
+                Available for new projects
+              </span>
+
+              <h1 className="fade-up d2">
+                Hi, I&apos;m Ashish Rai
+                <span className="gradient-text">Software Engineer</span>
+              </h1>
+
+              <p className="hero-summary fade-up d3">
+                I build fast, beautiful and accessible web applications. Every line of code is written
+                with purpose, precision and performance in mind.
+              </p>
+
+              <div className="hero-actions fade-up d4">
+                <a href="#contact" className="btn btn-primary">
+                  Get in touch <ArrowRight />
+                </a>
+                <a href={RESUME_URL} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
+                  <Download /> View resume
+                </a>
+              </div>
+
+              <dl className="hero-stats fade-up d5">
+                <div>
+                  <dt className="stat-label">Experience</dt>
+                  <dd className="stat-value">1+ yr</dd>
+                </div>
+                <div>
+                  <dt className="stat-label">Core skills</dt>
+                  <dd className="stat-value">{skills.length}</dd>
+                </div>
+                <div>
+                  <dt className="stat-label">Based in</dt>
+                  <dd className="stat-value">Thimphu</dd>
+                </div>
+              </dl>
             </div>
-            <p className="hero-summary text-md leading-normal text-white-55 font-light anim-fade-up-4">
-              Every line of codes are written with purpose, precision, and performance in mind.
-              Passionate about building fast, beautiful, and accessible web applications.
-            </p>
-            <div className="hero-actions anim-fade-up-5">
-              <a
-                href="https://docs.google.com/document/d/1aCsC9aEFjGXJJfrPuwrKg46Q4rhIkNdmXC1-XZMNSpM/edit?tab=t.97772lb2p596#heading=h.zi7mtip6oes9"
-                className="bg-yellow text-black font-barlow font-bold text-sm tracking-wider p-14-32 border-none cursor-pointer no-underline uppercase inline-block transition-btn hover-lift-lg"
-              >
-                View Resume
+
+            <div className="hero-visual fade-up d3">
+              <div className="portrait">
+                <div className="portrait-inner">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/image.png" alt="Portrait of Ashish Rai" />
+                </div>
+                <div className="portrait-badge">
+                  <Briefcase />
+                  <div>
+                    Software Engineer
+                    <small>@ T3 Cloud</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ───────── EXPERIENCE ───────── */}
+        <section id="experience" className="section section-alt">
+          <div className="container">
+            <SectionHead eyebrow="My journey" title="Experience" />
+
+            <article className="card exp-card reveal">
+              <span className="icon-chip">
+                <Briefcase />
+              </span>
+              <div>
+                <div className="exp-top">
+                  <div>
+                    <h3 className="exp-role">Junior Software Engineer</h3>
+                    <p className="exp-company">T3 Cloud</p>
+                  </div>
+                  <span className="exp-date">2025 — Present</span>
+                </div>
+                <p className="exp-desc">
+                  Contributing to full-stack development with Phoenix and Next.js. Building hands-on
+                  experience with PostgreSQL, Docker and agile workflows while growing fast in a
+                  professional team.
+                </p>
+                <div className="tags">
+                  {["Phoenix", "Next.js", "PostgreSQL", "Docker", "Agile"].map((t) => (
+                    <span key={t} className="tag">{t}</span>
+                  ))}
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        {/* ───────── SKILLS ───────── */}
+        <section id="skills" className="section">
+          <div className="container">
+            <SectionHead
+              eyebrow="What I know"
+              title="Skills & tools"
+              sub="The stack I use day to day to design, build and ship products."
+            />
+
+            <div className="skills-grid">
+              {skills.map(({ label, pct, icon: Icon }) => (
+                <div key={label} className="card card-hover skill-card reveal">
+                  <div className="skill-head">
+                    <span className="icon-chip">
+                      <Icon strokeWidth={1.75} />
+                    </span>
+                    <span className="skill-name">{label}</span>
+                  </div>
+                  <div className="skill-meta">
+                    <span>Proficiency</span>
+                    <b>{pct}%</b>
+                  </div>
+                  <div
+                    className="skill-bar"
+                    role="progressbar"
+                    aria-label={`${label} proficiency`}
+                    aria-valuenow={pct}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                  >
+                    <div className="skill-fill" style={{ "--w": `${pct}%` } as CSSProperties} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ───────── PROCESS ───────── */}
+        <section id="process" className="section section-alt">
+          <div className="container">
+            <SectionHead eyebrow="How I work" title="A simple, proven process" />
+
+            <div className="process-grid">
+              {process.map(({ num, title, desc, icon: Icon }) => (
+                <div key={num} className="card card-hover process-card reveal">
+                  <span className="process-num">{num}</span>
+                  <span className="icon-chip" aria-hidden="true">
+                    <Icon strokeWidth={1.75} />
+                  </span>
+                  <h3>{title}</h3>
+                  <p>{desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ───────── WORK ───────── */}
+        <section id="work" className="section">
+          <div className="container">
+            <SectionHead eyebrow="My work" title="Selected projects" />
+
+            <div className="work-grid">
+              <article className="card card-hover work-card reveal">
+                <div className="work-thumb">
+                  <span>PlayBT</span>
+                </div>
+                <div className="work-body">
+                  <h3 className="work-title">
+                    PlayBT Platform <ArrowUpRight aria-hidden="true" />
+                  </h3>
+                  <p className="work-desc">
+                    A real-time platform built with Phoenix LiveView for fast, interactive experiences
+                    without a heavy frontend.
+                  </p>
+                  <div className="tags">
+                    <span className="tag">Phoenix</span>
+                    <span className="tag">LiveView</span>
+                    <span className="tag">PostgreSQL</span>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        {/* ───────── CONTACT ───────── */}
+        <section id="contact" className="section section-alt">
+          <div className="container contact-wrap">
+            <div className="section-head contact-head reveal">
+              <p className="eyebrow">Get in touch</p>
+              <h2 className="section-title">
+                Let&apos;s build something <span className="gradient-text">great together</span>
+              </h2>
+              <p className="section-sub">
+                Have a project in mind or just want to say hi? Send a message and I&apos;ll get back to
+                you within a day or two.
+              </p>
+            </div>
+
+            <div className="contact-list reveal">
+              <a href={`mailto:${EMAIL}`} className="card contact-item">
+                <span className="icon-chip"><Mail /></span>
+                <div>
+                  <small>Email</small>
+                  <span>{EMAIL}</span>
+                </div>
               </a>
-            </div>
-          </div>
-
-          <div className="hero-visual anim-slide-right">
-            <div className="hero-portrait-wrap">
-              <img src="/image.png" alt="Ashish Rai" className="hero-portrait" />
-            </div>
-          </div>
-        </div>
-
-        <div className="absolute bottom-32 left-80 flex items-center gap-12 text-xs tracking-ultra uppercase text-white-30 scroll-hint-line anim-fade-in md-hide">
-          Scroll down
-        </div>
-      </section>
-
-      <section id="experience" className="bg-dark py-100 px-80 md-py-60 md-px-24">
-        <div>
-          <p className="text-xs tracking-5 uppercase text-yellow mb-12">My Journey</p>
-          <h2 className="font-bebas text-section text-white tracking-wide leading-tight">Experience</h2>
-          <div className="w-40px h-3px bg-yellow mt-20 mb-48"></div>
-        </div>
-
-        <div className="flex flex-col border-l-yellow-20 reveal mt-10">
-          <div className="relative timeline-dot mb-48">
-            <div className="text-xs tracking-ultra uppercase text-yellow mb-6">2025 — Present</div>
-            <div className="font-bold text-xl text-white">Junior Software Engineer</div>
-            <div className="text-sm text-gray mt-2">T3 Cloud.</div>
-            <p className="text-base text-white-50 leading-normal mt-10 max-w-560">
-              Contributing to full-stack development using Phoenix and Next.js.
-              Developed hands-on experience with PostgreSQL, Docker, and agile workflows
-              while growing fast in a professional team environment.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section id="skills" className="bg-black py-100 px-80 md-py-60 md-px-24">
-          <div className="reveal">
-            <p className="text-xs tracking-5 uppercase text-yellow mb-12">What I know</p>
-            <h2 className="font-bebas text-section text-white tracking-wide leading-tight">Skills</h2>
-            <div className="w-40px h-3px bg-yellow mt-20 mb-48"></div>
-          </div>
-
-          <div className="grid grid-skills gap-24 mt-10">
-           {skills.map(({ label, pct, icon: Icon }) => (
-            <div key={label} className="skill-card bg-dark border-white-05 p-28-24 relative overflow-hidden transition-all hover-card reveal">
-           <Icon
-            size={28}
-            color="var(--yellow)"
-            strokeWidth={1.5}
-            style={{ marginBottom: "14px" }}
-           />
-           <div className="font-bold text-lg text-white mb-8">{label}</div>
-            <div className="w-full h-3px skill-bar-bg mt-12">
-              <div className="h-full skill-bar-fill" data-w={pct} style={{ width: "0%" }}></div>
-            </div>
-           <div className="text-xs text-yellow mt-6" style={{ textAlign: "right" }}>{pct}%</div>
-         </div>
-         ))}
-       </div>
-      </section>
-
-      <section id="process" className="bg-dark py-100 px-80 md-py-60 md-px-24">
-        <div className="reveal">
-          <p className="text-xs tracking-5 uppercase text-yellow mb-12">How I work</p>
-          <h2 className="font-bebas text-section text-white tracking-wide leading-tight">Process</h2>
-          <div className="w-40px h-3px bg-yellow mt-20 mb-48"></div>
-        </div>
-
-        <div className="grid grid-process gap-32 mt-10">
-          {[
-            { num: "01", title: "Discover", desc: "Understanding our goals, audience, and business needs through in-depth conversations and research." },
-            { num: "02", title: "Design", desc: "Wireframes, prototypes, and high-fidelity mockups refined until every pixel earns its place." },
-            { num: "03", title: "Develop", desc: "Clean, tested, and performant code using Phoenix LiveView and modern frontend tools." },
-            { num: "04", title: "Deliver", desc: "Smooth deployment, documentation, and ongoing support to ensure lasting success." },
-          ].map(({ num, title, desc }) => (
-            <div key={num} className="relative reveal">
-              <div className="font-bebas text-step-num step-num-ghost leading-tight mt-neg16">{num}</div>
-              <div className="font-bold text-lg text-white">{title}</div>
-              <p className="text-base text-white-45 leading-normal mt-8">{desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section id="portfolios" className="bg-black py-100 px-80 md-py-60 md-px-24">
-        <div className="reveal">
-          <p className="text-xs tracking-5 uppercase text-yellow mb-12">My work</p>
-          <h2 className="font-bebas text-section text-white tracking-wide leading-tight">Portfolios</h2>
-          <div className="w-40px h-3px bg-yellow mt-20 mb-48"></div>
-        </div>
-
-        <div className="grid grid-portfolio gap-20 mt-10">
-          <div className="portfolio-card relative overflow-hidden aspect-4-3 bg-dark border-white-05 cursor-pointer reveal">
-            <div className="w-full h-full flex items-center justify-center">
-              <div style={{ fontSize: "3rem" }} className="opacity-15">PlayBT</div>
-            </div>
-            <div className="portfolio-overlay">
-              <div className="font-bebas text-black" style={{ fontSize: "1.6rem", letterSpacing: "1px" }}>
-                PlayBT Platform
-              </div>
-              <div className="text-xs tracking-ultra uppercase text-black-60 mt-4">
-                Phoenix · LiveView
+              <a href={`tel:${PHONE_LINK}`} className="card contact-item">
+                <span className="icon-chip"><Phone /></span>
+                <div>
+                  <small>Phone</small>
+                  <span>{PHONE_DISPLAY}</span>
+                </div>
+              </a>
+              <div className="card contact-item">
+                <span className="icon-chip"><MapPin /></span>
+                <div>
+                  <small>Location</small>
+                  <span>Thimphu, Bhutan</span>
+                </div>
               </div>
             </div>
-          </div>
-        </div>
-      </section>
 
-      <section id="contact" className="bg-dark py-100 px-80 grid grid-cols-2 gap-80 md-py-60 md-px-24 md-grid-1 md-gap-40">
-        <div className="reveal">
-          <p className="text-xs tracking-5 uppercase text-yellow mb-12">Get in touch</p>
-          <h2 className="font-bebas text-section text-white tracking-wide leading-tight">Contact</h2>
-          <div className="w-40px h-3px bg-yellow mt-20 mb-48"></div>
-          <p className="text-md text-white-50 leading-relaxed max-w-380 mb-32">
-            Have a project in mind? I&apos;d love to hear about it. Send me a message and let&apos;s build something great together.
+            <ContactForm />
+          </div>
+        </section>
+      </main>
+
+      {/* ───────── FOOTER ───────── */}
+      <footer className="footer">
+        <div className="container footer-inner">
+          <p className="footer-copy">
+            © {new Date().getFullYear()} Ashish Rai · Built with Next.js <Sparkles size={13} style={{ display: "inline", verticalAlign: "-2px" }} />
           </p>
-          <div className="flex gap-12 items-center mb-16 text-white-70 text-base">
-            <EnvelopeIcon className="w-6 h-6"/>
-            <span>ashishsky619@gmail.com</span>
+          <div className="socials">
+            <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" className="social" aria-label="LinkedIn">
+              <LinkedInIcon />
+            </a>
+            <a href={TWITTER} target="_blank" rel="noopener noreferrer" className="social" aria-label="X (Twitter)">
+              <XIcon />
+            </a>
+            <a href={`mailto:${EMAIL}`} className="social" aria-label="Email">
+              <Mail />
+            </a>
           </div>
-          <div className="flex gap-12 items-center mb-16 text-white-70 text-base">
-            <PhoneIcon className="w-6 h-6"/>
-            <span>+975 77296119</span>
-          </div>
-          <div className="flex gap-12 items-center mb-16 text-white-70 text-base">
-            <MapPinIcon className="w-6 h-6"/>
-            <span>Thimphu, Bhutan</span>
-          </div>
-        </div>
-      </section>
-
-      <footer className="bg-black border-top-t py-32 px-80 flex items-center justify-between md-px-24">
-        <div className="text-xs text-white-25 tracking-wide">
-          © {new Date().getFullYear()} Ashish Rai. All rights reserved.
-        </div>
-        <div className="flex gap-16 cursor-pointer">
-          <a href="https://www.linkedin.com/in/ashish-rai-776022383/" className="w-36px h-36px bg-white-05 flex items-center justify-center no-underline text-base text-white-50 transition-bg hover-yellow-bg">
-            In
-          </a>
-          <a href="https://twitter.com/AshishR43228723" className="w-36px h-36px bg-white-05 flex items-center justify-center no-underline text-base text-white-50 transition-bg hover-yellow-bg">
-            X
-          </a>
         </div>
       </footer>
-    </main>
+    </div>
   );
 }
